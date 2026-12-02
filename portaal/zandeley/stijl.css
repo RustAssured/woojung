@@ -13,6 +13,7 @@
   --accent: #3d5a4f;
   --accent-soft: #6a8a7e;
   --celadon: #a8bdb2;
+  --celadon-lt: #e3ebe6;
   --light-line: rgba(0,0,0,0.09);
 }
 
@@ -447,7 +448,8 @@ p:last-child { margin-bottom: 0; }
 .tile:nth-child(2) { animation-delay: 0.4s; }
 .tile:nth-child(3) { animation-delay: 0.5s; }
 .tile:nth-child(4) { animation-delay: 0.6s; }
-.tile:nth-child(5) { animation-delay: 0.7s; grid-column: 1 / -1; max-width: calc(50% - 0.75rem); margin: 0 auto; width: 100%; }
+.tile:nth-child(5) { animation-delay: 0.7s; }
+.tile:nth-child(6) { animation-delay: 0.8s; }
 
 .tile::before {
   content: '';
@@ -794,6 +796,104 @@ p:last-child { margin-bottom: 0; }
 }
 
 /* ============================================================
+   OPBRENGST.HTML
+   ============================================================ */
+
+.waarden-grid,
+.afspraken-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+.waarde-card,
+.afspraak-card {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--light-line);
+  padding: 1.6rem 1.5rem;
+}
+.waarde-titel {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: var(--accent);
+  margin-bottom: 0.45rem;
+}
+.waarde-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+.pill {
+  background: var(--celadon-lt);
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--accent);
+  line-height: 1.4;
+}
+.pill-goud {
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--gold);
+  background: rgba(201, 167, 106, 0.14);
+  padding: 0.4rem 1.2rem;
+}
+
+.afspraak-titel {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.25;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+.afspraak-rij {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--light-line);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #3a3832;
+}
+.afspraak-rij .key {
+  display: block;
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--warm);
+  margin-bottom: 0.15rem;
+}
+
+.slot-quote { text-align: center; }
+.slot-quote .closing-inner::before { content: none; }
+.slot-quote .quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  line-height: 1.4;
+  color: #eef1ee;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.slot-knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+.slot-knoppen .btn-ghost { color: #e8ede9; border-color: rgba(232, 237, 233, 0.55); }
+.slot-knoppen .btn-ghost:hover { background: #e8ede9; color: var(--accent); }
+
+/* ============================================================
    RESPONSIVE
    ============================================================ */
 
@@ -813,4 +913,5 @@ p:last-child { margin-bottom: 0; }
   .offerte-row { grid-template-columns: 1fr; gap: 0.25rem; padding: 0.5rem 0; }
   .offerte-row .key { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
   .signature { font-size: 1.15rem; }
+  .waarden-grid, .afspraken-grid { grid-template-columns: 1fr; }
 }
