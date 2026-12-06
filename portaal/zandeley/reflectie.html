@@ -9,21 +9,596 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/portaal/zandeley/stijl.css">
+<style>
+:root {
+  --ink: #1a1a18;
+  --paper: #f7f4ef;
+  --warm: #c8b89a;
+  --gold: #c9a76a;
+  --muted: #6b6560;
+  --accent: #3d5a4f;
+  --celadon: #a8bdb2;
+  --celadon-lt: #e3ebe6;
+  --line: rgba(0,0,0,0.09);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BLOBS ─────────────────────────────── */
+.blob {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: 0;
+}
+.blob-1 { width: 440px; height: 440px; background: var(--celadon); top: -140px; right: -120px; }
+.blob-2 { width: 340px; height: 340px; background: var(--warm); bottom: -100px; left: -100px; }
+
+.page { position: relative; z-index: 1; }
+
+/* ── TOP NAV ───────────────────────────── */
+.top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 2rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ── HEADER ────────────────────────────── */
+.header {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 4rem 2rem 2rem;
+  text-align: center;
+}
+.header-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--warm);
+  margin-bottom: 1.5rem;
+}
+.header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5vw, 3rem);
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 1.2rem;
+}
+.header h1 em { font-style: italic; color: var(--accent); }
+.header .lead {
+  font-size: 0.95rem;
+  color: var(--muted);
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.8;
+}
+.divider {
+  width: 40px;
+  height: 1px;
+  background: var(--warm);
+  margin: 2rem auto;
+}
+
+/* ── CONTROLS ──────────────────────────── */
+.controls {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 2rem 2rem;
+  text-align: center;
+}
+.golf-label {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-bottom: 1.2rem;
+  line-height: 1.6;
+}
+.golf-label strong {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.toggle {
+  display: inline-flex;
+  gap: 1.8rem;
+}
+.toggle button {
+  background: none;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0.3rem 0;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+}
+.toggle button.active {
+  color: var(--accent);
+  border-bottom-color: var(--gold);
+}
+.toggle button:hover { color: var(--accent); }
+
+/* ── CARD MODE ─────────────────────────── */
+.card-view {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 2rem 3rem;
+}
+.card-view.hidden { display: none; }
+
+.progress-bar {
+  height: 3px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--celadon);
+  border-radius: 2px;
+  transition: width 0.35s ease;
+}
+
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.card-laag {
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--warm);
+}
+.card-count {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.card-content {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 1rem;
+}
+.card-content.fade-in {
+  animation: cardFade 0.35s ease forwards;
+}
+@keyframes cardFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-nr {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+.card-tekst {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.6rem;
+  color: var(--accent);
+  max-width: 580px;
+  line-height: 1.55;
+}
+
+.card-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  min-height: 2.5rem;
+}
+.nav-btn {
+  background: none;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0.5rem 0;
+  transition: color 0.2s ease;
+}
+.nav-btn:hover { color: var(--accent); }
+.nav-btn.golf-next { color: var(--gold); }
+.nav-btn.golf-next:hover { color: var(--accent); }
+.nav-end {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.nav-spacer { width: 1px; }
+
+/* ── LIST MODE ─────────────────────────── */
+.list-view {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 2rem 3rem;
+}
+.list-view.hidden { display: none; }
+
+.list-golf {
+  padding: 2.5rem 0;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.list-golf.will-animate { opacity: 0; transform: translateY(16px); }
+.list-golf.will-animate.visible { opacity: 1; transform: none; }
+
+.list-golf + .list-golf {
+  border-top: 1px solid var(--line);
+}
+
+.list-golf-header { margin-bottom: 1.8rem; }
+.list-golf-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: 2rem;
+  color: var(--ink);
+}
+.list-golf-sub {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+
+.list-laag {
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--warm);
+  margin: 2rem 0 0.8rem;
+}
+
+.list-card {
+  background: rgba(255,255,255,0.5);
+  border: 1px solid var(--line);
+  padding: 1.5rem;
+  margin-bottom: 0.7rem;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.list-nr {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--gold);
+  flex-shrink: 0;
+  min-width: 1.5rem;
+  padding-top: 0.1rem;
+}
+.list-tekst {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--accent);
+  line-height: 1.6;
+}
+
+/* ── SLOTKAART ─────────────────────────── */
+.slotkaart {
+  background: var(--accent);
+  padding: 4rem 2rem;
+  text-align: center;
+  margin-top: 2rem;
+}
+.slotkaart p {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  color: #d4ddd6;
+  line-height: 1.8;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.slotkaart .brand {
+  font-size: 0.72rem;
+  color: #7aada0;
+  letter-spacing: 0.15em;
+  margin-top: 2rem;
+}
+
+/* ── FOOTER ────────────────────────────── */
+.site-footer {
+  text-align: center;
+  padding: 2rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.site-footer a {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(107,101,96,0.3);
+}
+.site-footer a:hover { color: var(--accent); }
+
+
+/* ── TABS ──────────────────────────────── */
+.tabs {
+  max-width: 720px;
+  margin: 0 auto 1.75rem;
+  padding: 0 2rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+.tab {
+  background: rgba(255,255,255,0.5);
+  border: 1px solid var(--line);
+  padding: 1rem 0.9rem;
+  cursor: pointer;
+  text-align: center;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--muted);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.tab:hover { border-color: var(--warm); }
+.tab.active { background: var(--celadon-lt); border-color: var(--celadon); }
+.tab-titel {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: 1.15rem;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.tab.active .tab-titel { color: var(--accent); }
+.tab-sub { display: block; font-size: 0.76rem; margin-top: 0.2rem; line-height: 1.4; }
+
+/* ── RESPONSIVE ────────────────────────── */
+@media (max-width: 600px) {
+  .header { padding: 3rem 1.5rem 1.5rem; }
+  .card-view, .list-view, .controls { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .card-tekst { font-size: 1.3rem; }
+  .list-tekst { font-size: 1.05rem; }
+  .card-content { min-height: 220px; padding: 2rem 0.5rem; }
+  .top-nav { padding: 1rem 1.5rem; font-size: 0.7rem; }
+  .tabs { grid-template-columns: 1fr; padding: 0 1.5rem; gap: 0.5rem; }
+  .tab { text-align: left; padding: 0.75rem 1rem; }
+}
+</style>
 </head>
 <body>
-<nav class="portal-nav">
-  <span style="font-size:0.78rem;letter-spacing:0.12em;color:var(--muted);">Woo Jung &middot; Coaching en Training</span>
-  <span class="klant-label">Reflectiekaarten &middot; COZOZ</span>
-</nav>
-<main class="wrap" style="display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 8rem);text-align:center;padding-top:6rem;padding-bottom:6rem;">
-  <div class="label" style="text-align:center;">Reflectiekaarten</div>
-  <h1 style="font-size:clamp(2rem,5vw,3.2rem);margin-bottom:1.5rem;">Binnenkort <em>beschikbaar</em></h1>
-  <p class="lead" style="margin:0 auto;text-align:center;">De reflectiekaarten worden na de teamdag toegevoegd aan het portaal. Kom terug wanneer het ertoe doet.</p>
-  <div class="dot" style="margin-top:2.5rem;"></div>
-</main>
-<footer class="portal-footer">
-  Woo Jung <span class="sep">&middot;</span> Coaching en Training
-</footer>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="page">
+
+  <nav class="top-nav">
+    <span>Woo Jung &middot; Coaching en Training</span>
+    <span>Reflectiekaarten &middot; Verbinding en Samenwerking</span>
+  </nav>
+
+  <div class="header">
+    <div class="header-label">Reflectiekaarten &middot; Teamdag 1 december 2026</div>
+    <h1>Vragen om <em>bij stil te staan</em></h1>
+    <p class="lead">Deze vragen zijn er niet om te beoordelen. Ze zijn er om bij stil te staan, op je eigen moment en op je eigen manier. Gebruik ze voor jezelf, of pak er af en toe een op met elkaar, bijvoorbeeld tijdens de dinsdaglunch.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button type="button" class="tab" role="tab" data-g="1"><span class="tab-titel">Reflectiemoment 1</span><span class="tab-sub">Na de eerste week</span></button>
+    <button type="button" class="tab" role="tab" data-g="2"><span class="tab-titel">Reflectiemoment 2</span><span class="tab-sub">Na 2 tot 3 weken</span></button>
+    <button type="button" class="tab" role="tab" data-g="3"><span class="tab-titel">Reflectiemoment 3</span><span class="tab-sub">Rond de evaluatie in februari</span></button>
+  </div>
+
+  <div class="controls">
+    <div class="golf-label" id="golfLabel"></div>
+    <div class="toggle">
+      <button type="button" id="btnCard" class="active">E&eacute;n voor e&eacute;n</button>
+      <button type="button" id="btnList">Overzicht</button>
+    </div>
+  </div>
+
+  <div class="card-view" id="cardView">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="card-meta">
+      <span class="card-laag" id="cardLaag"></span>
+      <span class="card-count" id="cardCount"></span>
+    </div>
+    <div class="card-content" id="cardContent"></div>
+    <div class="card-nav" id="cardNav"></div>
+  </div>
+
+  <div class="list-view hidden" id="listView"></div>
+
+  <div class="slotkaart">
+    <p>We hoeven niet allemaal hetzelfde nodig te hebben<br>om een team te zijn.</p>
+    <div class="brand">Woo Jung &middot; Coaching en Training</div>
+  </div>
+
+  <footer class="site-footer">
+    <a href="https://woojung.nl">woojung.nl</a>
+  </footer>
+
+</div>
+
+<script>
+var VRAGEN = [
+  {g:1, l:"IK", n:1, t:"Wat heb je bij \u201cDe mens achter de collega\u201d over iemand gehoord dat je nog niet wist?"},
+  {g:1, l:"IK", n:2, t:"Op welk moment van de dag voelde je je het meest onderdeel van het team, en wanneer het minst? Wat maakte dat zo?"},
+  {g:1, l:"IK", n:3, t:"De middag werd op momenten scherp. Wat deed dat met je, en wat heb je nodig om het een plek te geven?"},
+  {g:1, l:"WIJ", n:4, t:"Welke van de vier waarden herken je het meest in hoe jullie nu al samenwerken? Waaraan merk je dat?"},
+  {g:1, l:"WIJ", n:5, t:"Welke waarde vraagt van jou de meeste moeite: begrip, ruimte geven en nemen, overeenkomsten zien of vertrouwen in de goede intentie? Waar zit dat in?"},
+  {g:1, l:"WIJ", n:6, t:"Wat hoorde je van je teammanager dat je raakte, verraste of waar je nog een vraag over hebt?"},
+  {g:1, l:"RICHTING", n:7, t:"Wat ga jij deze week anders doen bij binnenkomst en vertrek?"},
+  {g:1, l:"RICHTING", n:8, t:"Wat zou de dinsdaglunch voor jou de moeite waard maken?"},
+  {g:2, l:"IK", n:9, t:"Ben je bij de dinsdaglunch geweest? Wat maakte dat je wel of niet ging?"},
+  {g:2, l:"IK", n:10, t:"Is er een moment geweest waarop je een vraag stelde of een gevoel uitsprak dat je eerder voor je had gehouden? Hoe ging dat, en wat maakte dat je het deed?"},
+  {g:2, l:"IK", n:11, t:"Wanneer merkte je dat je uitging van de goede intentie van een collega, terwijl dat eerst niet vanzelf ging? Wat hielp je daarbij?"},
+  {g:2, l:"WIJ", n:12, t:"Wat valt je op aan hoe jullie elkaar nu begroeten en spreken? Is er iets veranderd, en waardoor denk je?"},
+  {g:2, l:"WIJ", n:13, t:"Hebben jullie een casus of een dashboard samen opgepakt? Wat leverde dat op? En zo niet, wat hield jullie tegen?"},
+  {g:2, l:"WIJ", n:14, t:"Waar zie je nog verschillen in hoe collega\u2019s de samenwerking ervaren? Is daar ruimte voor, en waarom wel of niet?"},
+  {g:2, l:"RICHTING", n:15, t:"Wat heeft het team de afgelopen weken goed gedaan? Heb je dat ook tegen iemand gezegd?"},
+  {g:2, l:"RICHTING", n:16, t:"Wat is er nodig om de afspraken ook in een drukke week vol te houden?"},
+  {g:3, l:"IK", n:17, t:"Gedraag jij je anders in dit team dan in november? Wat is er concreet anders, en wat heeft daarbij geholpen?"},
+  {g:3, l:"IK", n:18, t:"Welke waarde is voor jou de afgelopen weken het meest gaan leven? Waardoor?"},
+  {g:3, l:"IK", n:19, t:"Wat heb jij bijgedragen aan het gevoel van \u00e9\u00e9n team?"},
+  {g:3, l:"WIJ", n:20, t:"Werkt de dinsdaglunch? Wat willen jullie behouden, aanpassen of loslaten, en waarom?"},
+  {g:3, l:"WIJ", n:21, t:"Herkent iedereen zich nog in de vier waarden? Waarom wel of niet? Mist er iets, of is er iets veranderd?"},
+  {g:3, l:"WIJ", n:22, t:"Waar is het team de afgelopen maanden echt doorgepakt, en waar bleef het hangen? Wat maakte het verschil?"},
+  {g:3, l:"RICHTING", n:23, t:"Welke volgende kleine stap past bij waar het team nu staat?"},
+  {g:3, l:"RICHTING", n:24, t:"Wat willen jullie over een halfjaar kunnen zeggen over hoe jullie samenwerken?"},
+  {g:3, l:"RICHTING", n:25, t:"Wat heb je van je teammanager nodig om de volgende stap te zetten, en wat kan zij van jou verwachten?"}
+];
+
+var INFO = {
+  1: {titel:"Reflectiemoment 1", sub:"Na de eerste week", desc:"De dag is nog vers. Wat neem je mee?"},
+  2: {titel:"Reflectiemoment 2", sub:"Na 2 tot 3 weken", desc:"De afspraken zijn in de praktijk getest."},
+  3: {titel:"Reflectiemoment 3", sub:"Rond de evaluatie in februari", desc:"Werken de afspraken, en klopt het kader nog?"}
+};
+
+var golf = 1, idx = 0, mode = "card";
+
+function golfVragen(g) { return VRAGEN.filter(function(v){ return v.g === g; }); }
+
+function save() {
+  try {
+    sessionStorage.setItem("zandeley_r_g", golf);
+    sessionStorage.setItem("zandeley_r_i" + golf, idx);
+    sessionStorage.setItem("zandeley_r_m", mode);
+  } catch(e){}
+}
+function load() {
+  try {
+    var m = sessionStorage.getItem("zandeley_r_m");
+    if (m === "card" || m === "list") mode = m;
+    var g = parseInt(sessionStorage.getItem("zandeley_r_g"));
+    if (g >= 1 && g <= 3) golf = g;
+    var i = parseInt(sessionStorage.getItem("zandeley_r_i" + golf));
+    if (!isNaN(i) && i >= 0) idx = i;
+  } catch(e){}
+}
+
+var $cardView = document.getElementById("cardView");
+var $listView = document.getElementById("listView");
+var $btnCard = document.getElementById("btnCard");
+var $btnList = document.getElementById("btnList");
+var $golfLabel = document.getElementById("golfLabel");
+var $progressFill = document.getElementById("progressFill");
+var $cardLaag = document.getElementById("cardLaag");
+var $cardCount = document.getElementById("cardCount");
+var $cardContent = document.getElementById("cardContent");
+var $cardNav = document.getElementById("cardNav");
+var $tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+
+function updateTabs() {
+  $tabs.forEach(function(t) {
+    var on = parseInt(t.getAttribute("data-g")) === golf;
+    t.classList.toggle("active", on);
+    t.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  $golfLabel.textContent = INFO[golf].desc;
+}
+
+function setGolf(g) {
+  golf = g;
+  idx = 0;
+  try { var i = parseInt(sessionStorage.getItem("zandeley_r_i" + g)); if (!isNaN(i) && i >= 0) idx = i; } catch(e){}
+  render();
+}
+
+function renderCard() {
+  var vr = golfVragen(golf);
+  if (idx >= vr.length) idx = vr.length - 1;
+  if (idx < 0) idx = 0;
+  var v = vr[idx];
+  $progressFill.style.width = ((idx + 1) / vr.length * 100) + "%";
+  $cardLaag.textContent = "Moment " + golf + " \u00B7 " + v.l;
+  $cardCount.textContent = (idx + 1) + " van " + vr.length;
+
+  $cardContent.className = "card-content";
+  $cardContent.innerHTML = '<div class="card-nr">' + v.n + '</div><div class="card-tekst"></div>';
+  $cardContent.querySelector(".card-tekst").textContent = v.t;
+  void $cardContent.offsetWidth;
+  $cardContent.className = "card-content fade-in";
+
+  var prev = idx > 0
+    ? '<button type="button" class="nav-btn" onclick="goPrev()">\u2190 vorige</button>'
+    : '<span class="nav-spacer"></span>';
+  var next;
+  if (idx < vr.length - 1) next = '<button type="button" class="nav-btn" onclick="goNext()">volgende \u2192</button>';
+  else if (golf < 3) next = '<button type="button" class="nav-btn golf-next" onclick="setGolf(' + (golf + 1) + ')">Naar reflectiemoment ' + (golf + 1) + ' \u2192</button>';
+  else next = '<span class="nav-end">Dat was de laatste vraag.</span>';
+  $cardNav.innerHTML = prev + next;
+}
+
+function goNext() { if (idx < golfVragen(golf).length - 1) { idx++; render(); } }
+function goPrev() { if (idx > 0) { idx--; render(); } }
+
+function renderList() {
+  var vr = golfVragen(golf);
+  var html = '<div class="list-golf">';
+  var cur = "";
+  vr.forEach(function(v) {
+    if (v.l !== cur) { cur = v.l; html += '<div class="list-laag">' + v.l + '</div>'; }
+    html += '<div class="list-card"><span class="list-nr">' + v.n + '</span><span class="list-tekst" data-n="' + v.n + '"></span></div>';
+  });
+  html += '</div>';
+  $listView.innerHTML = html;
+  vr.forEach(function(v) { $listView.querySelector('[data-n="' + v.n + '"]').textContent = v.t; });
+}
+
+function render() {
+  updateTabs();
+  if (mode === "card") {
+    $cardView.classList.remove("hidden"); $listView.classList.add("hidden");
+    $btnCard.classList.add("active"); $btnList.classList.remove("active");
+    renderCard();
+  } else {
+    $listView.classList.remove("hidden"); $cardView.classList.add("hidden");
+    $btnList.classList.add("active"); $btnCard.classList.remove("active");
+    renderList();
+  }
+  save();
+}
+
+$tabs.forEach(function(t) { t.addEventListener("click", function() { setGolf(parseInt(t.getAttribute("data-g"))); }); });
+$btnCard.addEventListener("click", function() { mode = "card"; render(); });
+$btnList.addEventListener("click", function() { mode = "list"; render(); });
+document.addEventListener("keydown", function(e) {
+  if (mode !== "card") return;
+  if (e.key === "ArrowRight") goNext();
+  if (e.key === "ArrowLeft") goPrev();
+});
+
+load();
+render();
+</script>
 </body>
 </html>
